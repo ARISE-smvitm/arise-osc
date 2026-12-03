@@ -58,7 +58,7 @@ export default function CustomCursor() {
   return (
     <div
       ref={cursorRef}
-      className={`fixed top-0 left-0 pointer-events-none z-[99999] rounded-full mix-blend-difference border border-black bg-white transition-transform duration-200 ease-out ${
+      className={`fixed top-0 left-0 pointer-events-none z-[99999] rounded-full opacity-0 mix-blend-difference border border-black bg-white transition-transform duration-200 ease-out ${
         isHovered ? "w-20 h-20 scale-100" : "w-8 h-8 scale-100"
       }`}
       style={{

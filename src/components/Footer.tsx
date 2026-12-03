@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
-import BrandLogo from "./BrandLogo";
 import GithubIcon from "./GithubIcon";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-black/10 bg-[#0A0A0A] py-16 text-white">
+    <footer className="border-t border-[var(--border-subtle)] bg-[#0A0A0A] py-16 text-white dark:bg-[#0E0E0E]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
           {/* Brand info */}
@@ -30,22 +29,22 @@ export default function Footer() {
             <h4 className="font-bold text-white">Community</h4>
             <ul className="space-y-2 text-zinc-400 font-normal">
               <li>
-                <Link href="/projects" className="hover:text-white transition-colors">
+                <Link href="/projects" prefetch={false} className="hover:text-white transition-colors">
                   Explore Projects
                 </Link>
               </li>
               <li>
-                <Link href="/events" className="hover:text-white transition-colors">
+                <Link href="/events" prefetch={false} className="hover:text-white transition-colors">
                   Events & Hackathons
                 </Link>
               </li>
               <li>
-                <Link href="/newsroom" className="hover:text-white transition-colors">
+                <Link href="/newsroom" prefetch={false} className="hover:text-white transition-colors">
                   Newsroom
                 </Link>
               </li>
               <li>
-                <Link href="/organisations" className="hover:text-white transition-colors">
+                <Link href="/organisations" prefetch={false} className="hover:text-white transition-colors">
                   Clubs (OSC, GDSC, IEEE, ARC)
                 </Link>
               </li>
@@ -57,18 +56,18 @@ export default function Footer() {
             <h4 className="font-bold text-white">Standards</h4>
             <ul className="space-y-2 text-zinc-400 font-normal">
               <li>
-                <Link href="/knowledge-base/rulebook" className="hover:text-white transition-colors">
+                <Link href="/knowledge-base/rulebook" prefetch={false} className="hover:text-white transition-colors">
                   Rulebook of Open Source
                 </Link>
               </li>
               <li>
-                <Link href="/knowledge-base" className="hover:text-white transition-colors">
-                  Learning Guides
+                <Link href="/learn" prefetch={false} className="hover:text-white transition-colors">
+                  Learn
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-white transition-colors">
-                  Faculty & Core Team
+                <Link href="/about" prefetch={false} className="hover:text-white transition-colors">
+                  About
                 </Link>
               </li>
             </ul>
@@ -101,17 +100,7 @@ export default function Footer() {
                   <ExternalLink className="w-3 h-3 text-zinc-500" />
                 </a>
               </li>
-              <li>
-                <a
-                  href="https://discord.gg"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-white transition-colors"
-                >
-                  <span>Discord</span>
-                  <ExternalLink className="w-3 h-3 text-zinc-500" />
-                </a>
-              </li>
+
             </ul>
           </div>
         </div>
