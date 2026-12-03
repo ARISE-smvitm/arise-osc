@@ -13,4 +13,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/dashboard/:path*", "/admin/:path*", "/newsroom/new"] };
+export const config = { matcher: ["/dashboard/:path*", "/profile/:path*", "/onboarding/:path*", "/admin/:path*", "/newsroom/new"] };

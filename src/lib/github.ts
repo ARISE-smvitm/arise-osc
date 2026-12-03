@@ -1,4 +1,10 @@
 import { unstable_cache } from "next/cache";
+import {
+  aggregateRepoContributors,
+  normalizeGithubHandle,
+  type AggregatedContributor,
+  type RepoContributorInput,
+} from "@/lib/leaderboard";
 
 // Shared GitHub REST client. Uses GITHUB_TOKEN when present (5000 req/h),
 // falls back to unauthenticated (60 req/h). All server-side — the token never
@@ -22,8 +28,9 @@ function headers(): Record<string, string> {
   };
 }
 
-async function githubFetch<T>(path: string, revalidate: number): Promise<T> {
+async function githubFetch<T>(path: string, revalidate: number): Promise<T | null> {
   const response = await fetch(`${GITHUB_API}${path}`, { headers: headers(), next: { revalidate } });
+  if (response.status === 204) return null;
   if (!response.ok) {
     throw new Error(`GitHub ${path} failed with status ${response.status}`);
   }
@@ -48,6 +55,7 @@ async function githubFetchAll<T>(path: string, revalidate: number): Promise<T[]>
   const pages: T[] = [];
   for (let page = 1; page <= 3; page += 1) {
     const items = await githubFetch<T[]>(`${path}${separator}per_page=100&page=${page}`, revalidate);
+    if (!Array.isArray(items) || items.length === 0) break;
     pages.push(...items);
     if (items.length < 100) break;
   }
@@ -112,11 +120,16 @@ function toSummary(repo: GithubRepo): RepoSummary {
   };
 }
 
+/** Non-archived, non-fork org repositories, most recently pushed first. Throws on API failure. */
+async function fetchOrgReposStrict(): Promise<RepoSummary[]> {
+  const repos = await githubFetchAll<GithubRepo>(`/orgs/${encodeURIComponent(GITHUB_ORG)}/repos?type=all&sort=pushed&direction=desc`, 900);
+  return repos.filter((repo) => !repo.archived && !repo.fork).map(toSummary);
+}
+
 /** Non-archived, non-fork org repositories, most recently pushed first. */
 export async function listOrgRepos(): Promise<RepoSummary[]> {
   try {
-    const repos = await githubFetchAll<GithubRepo>(`/orgs/${encodeURIComponent(GITHUB_ORG)}/repos?type=all&sort=pushed&direction=desc`, 900);
-    return repos.filter((repo) => !repo.archived && !repo.fork).map(toSummary);
+    return await fetchOrgReposStrict();
   } catch (error) {
     console.error("GitHub org repository list failed", error);
     return [];
@@ -129,7 +142,7 @@ export async function getOrgRepo(name: string): Promise<RepoSummary | null> {
   if (!safe) return null;
   try {
     const repo = await githubFetch<GithubRepo>(`/repos/${encodeURIComponent(GITHUB_ORG)}/${encodeURIComponent(safe)}`, 900);
-    return toSummary(repo);
+    return repo ? toSummary(repo) : null;
   } catch (error) {
     if (error instanceof Error && error.message.includes("404")) return null;
     console.error("GitHub repo fetch failed", error);
@@ -204,14 +217,7 @@ export async function getOpenIssues(owner: string, name: string, limit = 12): Pr
  * Returns name → open issue count (issues only, PRs excluded is impossible here
  * without N calls, so this uses repo.open_issues_count from listing).
  */
-export interface CommunityContributor {
-  login: string;
-  avatarUrl: string;
-  htmlUrl: string;
-  contributions: number;
-  repoCount: number;
-  score: number;
-}
+export type CommunityContributor = AggregatedContributor;
 
 export interface CommunityStats {
   repos: number;
@@ -226,38 +232,25 @@ export interface CommunityStats {
  * is the actual community, not just registered members.
  */
 const computeCommunityStats = async (): Promise<CommunityStats> => {
-  const repos = await listOrgRepos();
-  const byLogin = new Map<string, { login: string; avatarUrl: string; htmlUrl: string; contributions: number; repoSet: Set<string> }>();
-  for (const repo of repos) {
-    const [owner, name] = repo.fullName.split("/");
-    try {
-      const contributors = await githubFetchAll<{ login?: string; contributions?: number; avatar_url?: string; html_url?: string }>(
-        `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/contributors?type=all`,
-        900,
-      );
-      for (const contributor of contributors) {
-        if (!contributor.login || contributor.login.includes("[bot]")) continue;
-        const current = byLogin.get(contributor.login);
-        if (current) {
-          current.contributions += contributor.contributions ?? 0;
-          current.repoSet.add(repo.fullName);
-        } else {
-          byLogin.set(contributor.login, {
-            login: contributor.login,
-            avatarUrl: contributor.avatar_url ?? "",
-            htmlUrl: contributor.html_url ?? `https://github.com/${contributor.login}`,
-            contributions: contributor.contributions ?? 0,
-            repoSet: new Set([repo.fullName]),
-          });
-        }
+  // Use strict fetch so transient GitHub failures are not cached as empty for an hour.
+  const repos = await fetchOrgReposStrict();
+  const repoContributors = await Promise.all(
+    repos.map(async (repo) => {
+      const [owner, name] = repo.fullName.split("/");
+      try {
+        const contributors = await githubFetchAll<RepoContributorInput>(
+          `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/contributors`,
+          900,
+        );
+        return { fullName: repo.fullName, contributors };
+      } catch (error) {
+        console.error(`Contributors fetch failed for ${repo.fullName}`, error);
+        return { fullName: repo.fullName, contributors: [] };
       }
-    } catch (error) {
-      console.error(`Contributors fetch failed for ${repo.fullName}`, error);
-    }
-  }
-  const contributors = [...byLogin.values()]
-    .map((c) => ({ login: c.login, avatarUrl: c.avatarUrl, htmlUrl: c.htmlUrl, contributions: c.contributions, repoCount: c.repoSet.size, score: c.contributions }))
-    .sort((a, b) => b.contributions - a.contributions);
+    }),
+  );
+
+  const contributors = aggregateRepoContributors(repoContributors);
   return {
     repos: repos.length,
     totalContributions: contributors.reduce((sum, c) => sum + c.contributions, 0),
@@ -268,8 +261,21 @@ const computeCommunityStats = async (): Promise<CommunityStats> => {
 // Serializable output — unstable_cache stores JSON, so no Map/Set survives.
 export const getCommunityStats = unstable_cache(computeCommunityStats, ["community-stats", GITHUB_ORG], { revalidate: 3600 });
 
-/** Per-handle score map — derived from the shared community snapshot (cron uses this). */
+/** Per-handle score map keyed by lowercase GitHub handle (cron uses this). */
 export async function getLiveContributionScores(): Promise<Map<string, number>> {
   const stats = await getCommunityStats();
-  return new Map(stats.contributors.map((contributor) => [contributor.login, contributor.score]));
+  return new Map(stats.contributors.map((contributor) => [normalizeGithubHandle(contributor.login), contributor.score]));
+}
+
+/** Resolve a single member's live contribution score from the hourly snapshot (null if unavailable). */
+export async function getContributionScoreForHandle(handle: string | null | undefined): Promise<number | null> {
+  const normalized = normalizeGithubHandle(handle);
+  if (!normalized) return null;
+  try {
+    const stats = await getCommunityStats();
+    const match = stats.contributors.find((c) => normalizeGithubHandle(c.login) === normalized);
+    return match ? match.score : 0;
+  } catch {
+    return null;
+  }
 }

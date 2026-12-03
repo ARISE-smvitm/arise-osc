@@ -1,5 +1,6 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getDb } from "@/lib/firebase-admin";
+import { normalizeGithubHandle } from "@/lib/leaderboard";
 
 export type MemberRole = "MEMBER" | "ADMIN";
 
@@ -337,7 +338,13 @@ export async function countCollection(name: string): Promise<number> {
 export async function applyContributionScores(scores: Map<string, number>): Promise<{ updated: number }> {
   const db = getDb();
   if (!db) throw new Error("Firestore is not configured");
-  const handles = [...scores.keys()].map((handle) => handle.toLowerCase()).filter(Boolean);
+  const normalizedScores = new Map<string, number>();
+  for (const [rawHandle, score] of scores.entries()) {
+    const handle = normalizeGithubHandle(rawHandle);
+    if (!handle || typeof score !== "number" || !Number.isFinite(score)) continue;
+    normalizedScores.set(handle, Math.max(0, Math.floor(score)));
+  }
+  const handles = [...normalizedScores.keys()];
   let updated = 0;
   // Firestore `in` supports up to 30 values per query.
   for (let start = 0; start < handles.length; start += 30) {
@@ -346,8 +353,8 @@ export async function applyContributionScores(scores: Map<string, number>): Prom
     if (query.empty) continue;
     const batch = db.batch();
     for (const doc of query.docs) {
-      const handle = String((doc.data() as MemberDoc).githubHandle ?? "").toLowerCase();
-      const score = scores.get(handle);
+      const handle = normalizeGithubHandle((doc.data() as MemberDoc).githubHandle);
+      const score = normalizedScores.get(handle);
       if (typeof score === "number") {
         batch.update(doc.ref, { contributionScore: score, updatedAt: FieldValue.serverTimestamp() });
         updated += 1;

@@ -30,7 +30,7 @@ const CLUBS = [
 
 export default function OrganisationsPage() {
   return (
-    <div className="py-12 bg-[var(--bg-primary)]">
+    <div className="min-h-screen bg-[var(--bg-primary)] py-12 text-[var(--text-primary)] sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--border-subtle)] pb-8">

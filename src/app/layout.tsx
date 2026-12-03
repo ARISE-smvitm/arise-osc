@@ -28,11 +28,33 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const themeInitScript = `
+    (function() {
+      try {
+        var saved = localStorage.getItem("arise-theme");
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.classList.toggle("dark", saved === "dark");
+          if (meta) meta.setAttribute("content", saved);
+        } else {
+          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", prefersDark);
+          if (meta) meta.setAttribute("content", "light dark");
+        }
+      } catch (e) {}
+    })();
+  `;
+
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="relative min-h-full flex flex-col overflow-x-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans selection:bg-[#FF2A6D] selection:text-white">
         <CinematicLoader />
         <SakuraBackground />

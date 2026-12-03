@@ -12,7 +12,7 @@ export default async function AdminEventsPage() {
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <main className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] px-6 py-14 text-[var(--text-primary)]">
+    <main className="min-h-screen bg-[var(--bg-primary)] px-6 py-14 text-[var(--text-primary)]">
       <div className="mx-auto max-w-5xl">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF2A6D]"><Link href="/admin" className="hover:underline">Admin</Link> / Events</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
@@ -22,7 +22,7 @@ export default async function AdminEventsPage() {
 
         {events.length === 0 ? (
           <div className="mt-8 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface)] p-10 text-center text-[var(--text-muted)]">
-            <p className="font-semibold text-black">No events yet.</p>
+            <p className="font-semibold text-[var(--text-primary)]">No events yet.</p>
             <p className="mt-1 text-sm">Publish the first one — it appears on the public events page immediately.</p>
           </div>
         ) : (
@@ -38,10 +38,10 @@ export default async function AdminEventsPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2 text-[0.65rem] font-mono uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                      <span className="rounded bg-rose-50 px-2 py-0.5 text-[#FF2A6D] ring-1 ring-rose-200">{event.type}</span>
+                      <span className="rounded bg-[#FF2A6D]/10 px-2 py-0.5 text-[#FF2A6D] ring-1 ring-[#FF2A6D]/30">{event.type}</span>
                       {event.organisation}
-                      {past && <span className="rounded bg-[var(--surface-raised)] px-2 py-0.5 text-[var(--text-secondary)] ring-1 ring-black/10">Past</span>}
-                      {!event.registrationOpen && <span className="rounded bg-[var(--surface-raised)] px-2 py-0.5 text-[var(--text-secondary)] ring-1 ring-black/10">Reg closed</span>}
+                      {past && <span className="rounded bg-[var(--surface-raised)] px-2 py-0.5 text-[var(--text-secondary)] ring-1 ring-[var(--border-subtle)]">Past</span>}
+                      {!event.registrationOpen && <span className="rounded bg-[var(--surface-raised)] px-2 py-0.5 text-[var(--text-secondary)] ring-1 ring-[var(--border-subtle)]">Reg closed</span>}
                     </p>
                     <p className="mt-1 font-bold leading-snug">{event.title}</p>
                     <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--text-muted)]"><MapPin size={12} />{event.venue}</p>

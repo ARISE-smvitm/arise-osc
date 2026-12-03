@@ -40,7 +40,7 @@ export default function NewsForm({ id, initialTitle = "", initialContent = "" }:
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           placeholder="Headline"
-          className="border-b border-[var(--border-subtle)] py-3 text-2xl outline-none"
+          className="border-b border-[var(--border-subtle)] bg-transparent py-3 text-2xl text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[#FF2A6D]"
           maxLength={160}
         />
         <textarea
@@ -48,10 +48,10 @@ export default function NewsForm({ id, initialTitle = "", initialContent = "" }:
           value={content}
           onChange={(event) => setContent(event.target.value)}
           placeholder="Markdown content"
-          className="min-h-72 border border-[var(--border-subtle)] p-4 font-mono text-sm outline-none"
+          className="min-h-72 border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[#FF2A6D]"
           maxLength={100000}
         />
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
         <button
           type="submit"
           disabled={pending}

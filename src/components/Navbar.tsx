@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import BrandLogo from "./BrandLogo";
@@ -17,6 +17,7 @@ export default function Navbar() {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!isFirebaseConfigured()) return;
@@ -60,16 +61,22 @@ export default function Navbar() {
 
         {/* Desktop Nav */}
         <nav className="hidden items-center justify-center gap-6 md:flex lg:gap-8">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              prefetch={false}
-              className="font-mono text-xs uppercase tracking-[0.1em] text-[var(--text-secondary)] hover:text-[#FF2A6D] transition-colors"
-            >
-              {link.name}
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+            return (
+              <Link
+                key={link.name}
+                href={link.href}
+                prefetch={false}
+                aria-current={active ? "page" : undefined}
+                className={`font-mono text-xs uppercase tracking-[0.1em] transition-colors ${
+                  active ? "font-bold text-[#FF2A6D]" : "text-[var(--text-secondary)] hover:text-[#FF2A6D]"
+                }`}
+              >
+                {link.name}
+              </Link>
+            );
+          })}
         </nav>
 
         {/* GitHub Sign-in */}
@@ -99,9 +106,9 @@ export default function Navbar() {
             <Link
               href="/login"
               prefetch={false}
-              className="hidden items-center gap-2 rounded-full bg-[#0A0A0A] px-4 py-2 font-mono text-xs uppercase tracking-[0.1em] font-bold text-white transition-colors hover:bg-[#FF2A6D] dark:bg-white dark:text-[#0A0A0A] lg:inline-flex"
+              className="hidden items-center gap-2 rounded-full bg-[#0A0A0A] px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#FF2A6D] dark:bg-white dark:text-[#0A0A0A] dark:hover:bg-[#FF2A6D] dark:hover:text-white lg:inline-flex"
             >
-              <GithubIcon className="w-3.5 h-3.5 text-white" />
+              <GithubIcon className="h-3.5 w-3.5" />
               <span>Sign in with GitHub</span>
             </Link>
           )}
@@ -126,19 +133,27 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div className="border-b border-[var(--border-subtle)] bg-[var(--surface)] px-4 pb-5 pt-2 md:hidden">
           <div className="flex flex-col space-y-1">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                prefetch={false}
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg px-3 py-2 font-mono text-xs uppercase tracking-[0.1em] text-[var(--text-secondary)] hover:bg-[var(--cinematic-blue-soft)] hover:text-[var(--text-primary)]"
-              >
-                {link.name}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  prefetch={false}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`rounded-lg px-3 py-2 font-mono text-xs uppercase tracking-[0.1em] ${
+                    active
+                      ? "bg-[#FF2A6D]/10 font-bold text-[#FF2A6D]"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--cinematic-blue-soft)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {link.name}
+                </Link>
+              );
+            })}
           </div>
-          <div className="pt-2 border-t border-black/10">
+          <div className="mt-3 border-t border-[var(--border-subtle)] pt-3">
             {firebaseUser ? (
               <div className="grid gap-2">
                 {isAdmin && (
@@ -146,7 +161,7 @@ export default function Navbar() {
                     href="/admin"
                     prefetch={false}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex w-full items-center justify-center gap-2 rounded-full border border-[#FF2A6D] px-4 py-2.5 font-mono text-xs uppercase tracking-[0.1em] font-bold text-[#FF2A6D] transition-colors hover:bg-[#FF2A6D] hover:text-white"
+                    className="flex w-full items-center justify-center gap-2 rounded-full border border-[#FF2A6D] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-[#FF2A6D] transition-colors hover:bg-[#FF2A6D] hover:text-white"
                   >
                     <span>Admin console</span>
                   </Link>
@@ -155,14 +170,14 @@ export default function Navbar() {
                   href="/dashboard"
                   prefetch={false}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex w-full items-center justify-center gap-2 rounded-full border border-black/15 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.1em] font-bold text-[var(--text-primary)] transition-colors hover:border-[#FF2A6D] hover:text-[#FF2A6D] dark:border-white/15"
+                  className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-subtle)] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-[var(--text-primary)] transition-colors hover:border-[#FF2A6D] hover:text-[#FF2A6D]"
                 >
                   <span>Open dashboard</span>
                 </Link>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] px-4 py-2.5 font-mono text-xs uppercase tracking-[0.1em] font-bold text-white transition-colors hover:bg-[#FF2A6D] dark:bg-white dark:text-[#0A0A0A]"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#FF2A6D] dark:bg-white dark:text-[#0A0A0A] dark:hover:bg-[#FF2A6D] dark:hover:text-white"
                 >
                   <span>Sign out</span>
                 </button>
@@ -172,9 +187,9 @@ export default function Navbar() {
                 href="/login"
                 prefetch={false}
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] px-4 py-2.5 font-mono text-xs uppercase tracking-[0.1em] font-bold text-white transition-colors hover:bg-[#FF2A6D] dark:bg-white dark:text-[#0A0A0A]"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#FF2A6D] dark:bg-white dark:text-[#0A0A0A] dark:hover:bg-[#FF2A6D] dark:hover:text-white"
               >
-                <GithubIcon className="w-4 h-4 text-white" />
+                <GithubIcon className="h-4 w-4" />
                 <span>Sign in with GitHub</span>
               </Link>
             )}

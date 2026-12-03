@@ -60,7 +60,11 @@ export async function searchGithubResources(query = "awesome open source"): Prom
 
 export async function fetchGithubReadme(fullName: string): Promise<string> {
   if (!/^[\w.-]+\/[\w.-]+$/.test(fullName)) throw new Error("Invalid repository name");
-  const response = await fetch(`https://api.github.com/repos/${fullName}/readme`, {
+  const [owner, repo] = fullName.split("/");
+  if (!owner || !repo || owner === "." || owner === ".." || repo === "." || repo === ".." || owner.includes("..") || repo.includes("..")) {
+    throw new Error("Invalid repository name");
+  }
+  const response = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/readme`, {
     headers: { Accept: "application/vnd.github.raw+json", "User-Agent": "arise-osc-learn" },
     next: { revalidate: 900 },
   });

@@ -22,8 +22,10 @@ function markdownComponents(owner: string, name: string, branch: string): Compon
   const rawBase = `https://raw.githubusercontent.com/${owner}/${name}/${branch}/`;
   const blobBase = `https://github.com/${owner}/${name}/blob/${branch}/`;
   const absolutize = (url: string, image: boolean) => {
-    if (/^([a-z][a-z0-9+.-]*:)?\/\//i.test(url) || url.startsWith("#")) return url;
-    const clean = url.replace(/^\.?\//, "");
+    const trimmed = url.trim();
+    if (/^(javascript|data|vbscript):/i.test(trimmed)) return "#";
+    if (/^(https?:)?\/\//i.test(trimmed) || trimmed.startsWith("#")) return trimmed;
+    const clean = trimmed.replace(/^\.?\//, "");
     return (image ? rawBase : blobBase) + clean;
   };
   return {
@@ -54,7 +56,7 @@ function IssueRow({ issue }: { issue: RepoIssue }) {
         <span className="block font-semibold leading-snug text-[var(--text-primary)] transition-colors group-hover:text-[#FF2A6D]">{issue.title}</span>
         <span className="mt-2 flex flex-wrap items-center gap-1.5">
           {issue.goodFirstIssue && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-[0.6rem] font-mono font-bold uppercase tracking-[0.08em] text-emerald-400">
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-600/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[0.6rem] font-bold uppercase tracking-[0.08em] text-emerald-700 dark:border-emerald-400/30 dark:text-emerald-400">
               <Sparkles size={10} /> good first issue
             </span>
           )}

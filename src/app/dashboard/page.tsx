@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { getSessionUser } from "@/lib/session";
 import { countCollection } from "@/lib/members";
-import { listOrgRepos, GITHUB_ORG } from "@/lib/github";
+import { listOrgRepos, getContributionScoreForHandle, GITHUB_ORG } from "@/lib/github";
 import ProfileEditor from "@/components/ProfileEditor";
 
 export const dynamic = "force-dynamic";
@@ -12,10 +12,12 @@ export default async function DashboardPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login?callbackUrl=/dashboard");
   const origin = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-  const [repos, members] = await Promise.all([
+  const [repos, members, liveScore] = await Promise.all([
     listOrgRepos().catch(() => []),
     countCollection("users").catch(() => 0),
+    getContributionScoreForHandle(user.githubHandle),
   ]);
+  const contributionScore = liveScore ?? user.contributionScore;
   const orgPulse = {
     repos: repos.length,
     stars: repos.reduce((total, repo) => total + repo.stars, 0),
@@ -33,7 +35,7 @@ export default async function DashboardPage() {
               <p className="font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[#FF2A6D]">Admin</p>
               <p className="mt-1 font-semibold">You have admin access — open the admin console to manage events and dispatches.</p>
             </div>
-            <span className="shrink-0 font-mono text-xs uppercase tracking-[0.1em] text-white/80">Open console →</span>
+            <span className="shrink-0 font-mono text-xs uppercase tracking-[0.1em] text-white/80 dark:text-[var(--text-secondary)]">Open console →</span>
           </Link>
         )}
         {!user.onboardedAt && (
@@ -49,7 +51,7 @@ export default async function DashboardPage() {
         )}
         {/* Your GitHub + live org pulse */}
         <section className="mt-8 grid overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface)] md:grid-cols-[1fr_auto]">
-          <div className="flex items-center gap-5 p-6 text-[var(--text-primary)] text-[var(--text-primary)]">
+          <div className="flex items-center gap-5 p-6 text-[var(--text-primary)]">
             {user.image ? (
               // eslint-disable-next-line @next/next/no-img-element -- external avatar
               <img src={user.image} alt={`${user.name} avatar`} className="h-16 w-16 rounded-full border border-[var(--border-subtle)] object-cover" referrerPolicy="no-referrer" />
@@ -61,7 +63,7 @@ export default async function DashboardPage() {
               {user.githubHandle ? (
                 <>
                   <a href={`https://github.com/${user.githubHandle}`} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-2 font-mono text-lg font-bold hover:text-[#FF2A6D]">@{user.githubHandle} <ArrowUpRightMini /></a>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">Contributions to {GITHUB_ORG} repos count toward your score — <span className="font-semibold text-[var(--text-primary)]">{user.contributionScore}</span> and counting.</p>
+                  <p className="mt-1 text-xs text-[var(--text-secondary)]">Contributions to {GITHUB_ORG} repos count toward your score — <span className="font-semibold text-[var(--text-primary)]">{contributionScore}</span> and counting.</p>
                 </>
               ) : (
                 <>

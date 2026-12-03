@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { EVENT_TYPES, type EventType } from "@/lib/validation";
 import type { CommunityEvent } from "@/lib/events";
 
-const inputClass = "w-full border border-[var(--border-subtle)] px-3 py-2.5 text-sm outline-none focus:border-[#FF2A6D]";
+const inputClass =
+  "w-full border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-3 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus:border-[#FF2A6D]";
 
 /** Create (POST /api/events) or edit (PATCH /api/events/[id]) an event. */
 export default function EventForm({ initial }: { initial?: CommunityEvent | null }) {
@@ -60,7 +61,7 @@ export default function EventForm({ initial }: { initial?: CommunityEvent | null
       <label className="grid gap-1.5 text-sm font-semibold">Venue<input required value={venue} onChange={(event) => setVenue(event.target.value)} className={inputClass} maxLength={160} placeholder="Central Computing Lab 3 & Online" /></label>
       <label className="grid gap-1.5 text-sm font-semibold">Description<textarea value={description} onChange={(event) => setDescription(event.target.value)} className={`${inputClass} min-h-28`} maxLength={2000} placeholder="What happens, who it's for, what to bring…" /></label>
       <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" checked={registrationOpen} onChange={(event) => setRegistrationOpen(event.target.checked)} className="h-4 w-4 accent-[#FF2A6D]" /> Registration open</label>
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       <button type="submit" disabled={pending} className="justify-self-start bg-[#0A0A0A] px-6 py-3 font-mono text-xs uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#FF2A6D] disabled:cursor-wait disabled:opacity-70 dark:bg-white dark:text-[#0A0A0A] dark:hover:bg-[#FF2A6D] dark:hover:text-white">
         {pending ? "Saving…" : editing ? "Save changes" : "Publish event"}
       </button>

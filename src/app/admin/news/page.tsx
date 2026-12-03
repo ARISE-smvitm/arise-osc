@@ -11,7 +11,7 @@ export default async function AdminNewsPage() {
   const items = await listNews(100);
 
   return (
-    <main className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] px-6 py-14 text-[var(--text-primary)]">
+    <main className="min-h-screen bg-[var(--bg-primary)] px-6 py-14 text-[var(--text-primary)]">
       <div className="mx-auto max-w-5xl">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF2A6D]"><Link href="/admin" className="hover:underline">Admin</Link> / Newsroom</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
@@ -21,7 +21,7 @@ export default async function AdminNewsPage() {
 
         {items.length === 0 ? (
           <div className="mt-8 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface)] p-10 text-center text-[var(--text-muted)]">
-            <p className="font-semibold text-black">No dispatches published yet.</p>
+            <p className="font-semibold text-[var(--text-primary)]">No dispatches published yet.</p>
             <p className="mt-1 text-sm">Write the first one — it appears on the public newsroom immediately.</p>
           </div>
         ) : (

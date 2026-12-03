@@ -29,7 +29,7 @@ export default function DeleteButton({ url, confirmMessage, redirectTo, label = 
       type="button"
       onClick={handleDelete}
       disabled={pending}
-      className="inline-flex items-center gap-1.5 rounded-full border border-red-200 px-3 py-1.5 font-mono text-[0.65rem] uppercase tracking-[0.08em] text-red-600 transition-colors hover:border-red-600 hover:bg-red-50 disabled:cursor-wait disabled:opacity-60"
+      className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 px-3 py-1.5 font-mono text-[0.65rem] uppercase tracking-[0.08em] text-red-600 transition-colors hover:border-red-500 hover:bg-red-500/10 disabled:cursor-wait disabled:opacity-60 dark:text-red-400"
     >
       <Trash2 size={12} aria-hidden="true" /> {pending ? "Deleting…" : label}
     </button>

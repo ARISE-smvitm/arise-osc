@@ -17,7 +17,7 @@ export default function BrandLogo({ className = "", size = "md" }: BrandLogoProp
     >
       <div className="flex items-center tracking-[-0.03em]">
         <span
-          className={`          font-black text-[var(--text-primary)] group-hover:text-[#FF2A6D] transition-colors ${
+          className={`font-black text-[var(--text-primary)] group-hover:text-[#FF2A6D] transition-colors ${
             isLarge ? "text-2xl" : "text-xl"
           }`}
         >

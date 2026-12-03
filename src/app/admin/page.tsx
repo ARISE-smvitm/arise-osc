@@ -21,7 +21,7 @@ export default async function AdminPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] px-6 py-16 text-[var(--text-primary)]">
+    <main className="min-h-screen bg-[var(--bg-primary)] px-6 py-16 text-[var(--text-primary)]">
       <div className="mx-auto max-w-5xl">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF2A6D]">Admin console</p>
         <h1 className="mt-2 text-5xl font-bold tracking-tight">Good to see you, {user.name.split(" ")[0]}.</h1>

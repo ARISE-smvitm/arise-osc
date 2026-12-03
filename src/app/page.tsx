@@ -37,7 +37,7 @@ export default async function Home() {
               A quiet corner for curious people making useful things together at SMVITM.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Link href="/login" prefetch={false} className="rounded-full bg-[#0A0A0A] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#FF2A6D] dark:bg-white dark:text-[#0A0A0A]">Join ARISE <span aria-hidden="true">→</span></Link>
+              <Link href="/login" prefetch={false} className="rounded-full bg-[#0A0A0A] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#FF2A6D] dark:bg-white dark:text-[#0A0A0A] dark:hover:bg-[#FF2A6D] dark:hover:text-white">Join ARISE <span aria-hidden="true">→</span></Link>
               <Link href="/leaderboard" prefetch={false} className="leaderboard-hero-link">See contributors <span aria-hidden="true">↗</span></Link>
             </div>
           </div>

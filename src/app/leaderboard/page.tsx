@@ -3,6 +3,7 @@ import Link from "next/link";
 import { listTopMembers } from "@/lib/members";
 import { isBackendConfigured } from "@/lib/config";
 import { getCommunityStats, GITHUB_ORG } from "@/lib/github";
+import { normalizeGithubHandle } from "@/lib/leaderboard";
 
 export const dynamic = "force-dynamic";
 
@@ -17,17 +18,19 @@ export default async function LeaderboardPage() {
   ]);
 
   const membersByHandle = new Map(
-    members.filter((member) => member.githubHandle).map((member) => [member.githubHandle!.toLowerCase(), member]),
+    members
+      .map((member) => [normalizeGithubHandle(member.githubHandle), member] as const)
+      .filter(([handle]) => Boolean(handle)),
   );
 
-  const contributorHandles = new Set(github?.contributors.map((contributor) => contributor.login.toLowerCase()) ?? []);
-  const board =
+  const contributorHandles = new Set(github?.contributors.map((contributor) => normalizeGithubHandle(contributor.login)) ?? []);
+  const board = (
     github && github.contributors.length > 0
       ? [
           ...github.contributors.map((contributor) => {
-            const member = membersByHandle.get(contributor.login.toLowerCase());
+            const member = membersByHandle.get(normalizeGithubHandle(contributor.login));
             return {
-              key: contributor.login,
+              key: normalizeGithubHandle(contributor.login),
               name: member?.name ?? contributor.login,
               login: contributor.login,
               memberId: member?.memberId ?? null,
@@ -39,17 +42,20 @@ export default async function LeaderboardPage() {
               external: !member,
             };
           }),
-          // Members with no contributions yet — appended after the GitHub-ranked rows.
+          // Members with no live GitHub org contributions yet.
           ...members
-            .filter((member) => !member.githubHandle || !contributorHandles.has(member.githubHandle.toLowerCase()))
+            .filter((member) => {
+              const handle = normalizeGithubHandle(member.githubHandle);
+              return !handle || !contributorHandles.has(handle);
+            })
             .map((member) => ({
               key: member.memberId,
               name: member.name,
-              login: member.githubHandle?.toLowerCase() ?? null,
+              login: normalizeGithubHandle(member.githubHandle) || null,
               memberId: member.memberId,
               isMember: true,
               image: member.image,
-              contributions: member.contributionScore,
+              contributions: 0,
               repoCount: null as number | null,
               href: `/member/${member.memberId}`,
               external: false,
@@ -58,7 +64,7 @@ export default async function LeaderboardPage() {
       : members.map((member) => ({
           key: member.memberId,
           name: member.name,
-          login: member.githubHandle?.toLowerCase() ?? null,
+          login: normalizeGithubHandle(member.githubHandle) || null,
           memberId: member.memberId,
           isMember: true,
           image: member.image,
@@ -66,7 +72,8 @@ export default async function LeaderboardPage() {
           repoCount: null as number | null,
           href: `/member/${member.memberId}`,
           external: false,
-        }));
+        }))
+  ).sort((a, b) => b.contributions - a.contributions || a.name.localeCompare(b.name));
 
   const totals = github
     ? { contributors: github.contributors.length, contributions: github.totalContributions, repos: github.repos }
@@ -112,10 +119,10 @@ export default async function LeaderboardPage() {
               )}
               <span className="leaderboard-name">
                 <span className="flex flex-wrap items-center gap-2">
-                  <p>{entry.name}</p>
+                  <span className="leaderboard-title">{entry.name}</span>
                   {entry.memberId && <span className="rounded-full border border-[#FF2A6D]/40 bg-[#FF2A6D]/10 px-2 py-0.5 font-mono text-[0.52rem] font-bold uppercase tracking-[0.08em] text-[#FF2A6D]">{entry.memberId}</span>}
                 </span>
-                <span>{entry.login ? `@${entry.login}` : "Not linked yet — link in onboarding"}{entry.repoCount !== null && entry.repoCount > 0 ? ` · across ${entry.repoCount} ${entry.repoCount === 1 ? "repo" : "repos"}` : ""}</span>
+                <span className="leaderboard-meta">{entry.login ? `@${entry.login}` : "Not linked yet — link in onboarding"}{entry.repoCount !== null && entry.repoCount > 0 ? ` · across ${entry.repoCount} ${entry.repoCount === 1 ? "repo" : "repos"}` : ""}</span>
               </span>
               <span className="leaderboard-score flex flex-col items-end">
                 <span>{entry.contributions}</span>

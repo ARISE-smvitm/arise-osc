@@ -8,6 +8,10 @@ export default function CinematicLoader() {
 
   useEffect(() => {
     if (!root.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.current.style.display = "none";
+      return;
+    }
     const context = gsap.context(() => {
       const timeline = gsap.timeline({ delay: 0.18 });
       timeline

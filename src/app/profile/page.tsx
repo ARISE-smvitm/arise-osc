@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { getSessionUser } from "@/lib/session";
+import { getContributionScoreForHandle } from "@/lib/github";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,8 @@ export default async function ProfilePage() {
   if (!user) redirect("/login?callbackUrl=/profile");
   const origin = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
   const initial = user.name.trim().charAt(0).toUpperCase() || "A";
+  const liveScore = await getContributionScoreForHandle(user.githubHandle);
+  const contributionScore = liveScore ?? user.contributionScore;
 
   return (
     <main className="site-page">
@@ -39,7 +42,7 @@ export default async function ProfilePage() {
         </header>
 
         <div className="member-grid">
-          <div className="member-cell"><span>Contribution score</span><strong>{user.contributionScore}</strong></div>
+          <div className="member-cell"><span>Contribution score</span><strong>{contributionScore}</strong></div>
           <div className="member-cell"><span>College</span>{user.college || "—"}</div>
           <div className="member-cell"><span>Branch</span>{user.branch || "—"}</div>
           <div className="member-cell"><span>Year</span>{user.year ?? "—"}</div>

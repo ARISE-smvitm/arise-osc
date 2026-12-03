@@ -80,7 +80,16 @@ export async function POST(request: Request) {
   const image = typeof decoded.picture === "string" ? decoded.picture : null;
 
   // Capture handle + ALL verified emails so ADMIN_EMAILS can match any of them.
-  const github = githubAccessToken ? await fetchGithubProfile(githubAccessToken) : null;
+  // Verify the GitHub access token belongs to the same GitHub identity recorded
+  // on the verified Firebase ID token to prevent token-mismatch spoofing.
+  const rawGithub = githubAccessToken ? await fetchGithubProfile(githubAccessToken) : null;
+  const firebaseGithubIds = Array.isArray(decoded.firebase?.identities?.["github.com"])
+    ? (decoded.firebase.identities["github.com"] as unknown[]).map((id) => String(id))
+    : [];
+  const github =
+    rawGithub && (firebaseGithubIds.length === 0 || firebaseGithubIds.includes(String(rawGithub.id)))
+      ? rawGithub
+      : null;
 
   try {
     await provisionMember({

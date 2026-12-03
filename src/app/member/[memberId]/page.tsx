@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import GithubIcon from "@/components/GithubIcon";
 import { getMemberByMemberId } from "@/lib/members";
+import { getContributionScoreForHandle } from "@/lib/github";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,8 @@ export default async function MemberPage({ params }: { params: Promise<{ memberI
   const user = await getMemberByMemberId(memberId.toUpperCase());
   if (!user) notFound();
   const initial = user.name.trim().charAt(0).toUpperCase() || "A";
+  const liveScore = await getContributionScoreForHandle(user.githubHandle);
+  const contributionScore = liveScore ?? user.contributionScore;
   return (
     <main className="min-h-screen bg-[var(--bg-primary)] px-6 py-20 text-[var(--text-primary)]">
       <div className="mx-auto max-w-xl">
@@ -34,7 +37,7 @@ export default async function MemberPage({ params }: { params: Promise<{ memberI
           </div>
           <div className="mt-8 border-t border-[var(--border-subtle)] pt-6">
             <p className="font-mono text-xs uppercase text-[var(--text-muted)]">Contribution score</p>
-            <p className="mt-2 text-5xl font-bold text-[#FF2A6D]">{user.contributionScore}</p>
+            <p className="mt-2 text-5xl font-bold text-[#FF2A6D]">{contributionScore}</p>
           </div>
           {user.githubHandle && (
             <a

@@ -3,7 +3,7 @@ import { GitPullRequest, ShieldCheck, Scale, Terminal, CheckCircle2 } from "luci
 
 export default function RulebookPage() {
   return (
-    <div className="py-12 bg-[var(--bg-primary)] text-[var(--text-primary)]">
+    <div className="min-h-screen bg-[var(--bg-primary)] py-12 text-[var(--text-primary)] sm:py-16">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs font-mono text-[var(--text-muted)] mb-6">
@@ -42,15 +42,15 @@ export default function RulebookPage() {
               </p>
               <ul className="space-y-2 text-xs font-mono text-[var(--text-secondary)]">
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <span>Respect maintainer time and fellow student feedback.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <span>Strictly zero copy-pasting of undisclosed proprietary or uncredited homework solutions.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <span>Write thoughtful, constructive code review comments.</span>
                 </li>
               </ul>
@@ -65,18 +65,18 @@ export default function RulebookPage() {
             </div>
             <div className="text-sm space-y-3">
               <p>
-                Every commit merged into `main` must compile, pass automated tests, and reflect atomic, focused modifications.
+                Every commit merged into <code className="rounded bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-xs">main</code> must compile, pass automated tests, and reflect atomic, focused modifications.
               </p>
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-slate-900 text-slate-100 p-4 font-mono text-xs space-y-2">
-                <div className="text-slate-400"># Conventional Commit Format Required:</div>
+              <div className="rounded-lg border border-[var(--border-subtle)] bg-[#0A0A0A] p-4 font-mono text-xs text-zinc-100 space-y-2 dark:bg-[#111111]">
+                <div className="text-zinc-400"># Conventional Commit Format Required:</div>
                 <div className="text-emerald-400">feat(auth): integrate github oauth token validation</div>
                 <div className="text-emerald-400">fix(leaderboard): handle empty contributor list</div>
                 <div className="text-emerald-400">docs(readme): clarify local setup instructions</div>
               </div>
               <ul className="list-disc pl-5 text-xs space-y-1.5 text-[var(--text-secondary)]">
                 <li>Never bundle unrelated changes into a single pull request.</li>
-                <li>Link the target issue using GitHub keywords (e.g. `Closes #24`).</li>
-                <li>Ensure branch names follow `username/issue-description` convention.</li>
+                <li>Link the target issue using GitHub keywords (e.g. <code className="rounded bg-[var(--surface-raised)] px-1 py-0.5 font-mono">Closes #24</code>).</li>
+                <li>Ensure branch names follow <code className="rounded bg-[var(--surface-raised)] px-1 py-0.5 font-mono">username/issue-description</code> convention.</li>
               </ul>
             </div>
           </section>
